@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>TileMap &amp; Auto-Tile Atlas Studio · Free | RelayCraft Studio</title>
+<style>*{box-sizing:border-box}
+:root{--bg:#0d1117;--panel:#181e28;--well:#10151e;--border:#303948;--ink:#edf1f6;--hint:#9daec2;--teal:#54dfc2;--amber:#ffc159;--mono:Consolas,"Liberation Mono",monospace;--pad:16px;--gap:15px;--side:276px}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.35 "Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+.wrap{width:min(100% - 44px,1450px);margin:auto}
+header{background:#141922;border-bottom:1px solid #2b3341}
+.row,.head,footer,.mapbar,.colorwell{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.head{height:58px}
+.brand,h2,.live,.actions,.hint,footer span,.pair{display:flex;align-items:center;gap:9px}
+h1,h2,h3,p{margin:0}
+h1{font-size:23px;font-weight:750;letter-spacing:-1.1px}
+h1 span{color:var(--amber)}
+#logo{width:39px;height:39px;margin-right:1px}
+.edition{padding:4px 6px 3px;margin:3px 0 0 3px;color:var(--hint);border:1px solid #394451;font:700 10px var(--mono);letter-spacing:1px;border-radius:5px;text-transform:uppercase}
+svg{width:18px;height:18px;flex-shrink:0;vertical-align:middle;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+i{display:inline-flex;align-items:center;font-style:normal}
+.sep{height:17px;width:1px;background:var(--border);margin:0 6px}
+button,select,a.pill,a.primary{font:600 13px "Segoe UI",system-ui,sans-serif;color:#c6d2e2;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;min-height:33px;background:#232b38;border:1px solid #354153;padding:0 11px;border-radius:7px;white-space:nowrap;text-decoration:none;transition:background .12s,border-color .12s}
+button:hover:enabled,select:hover{background:#303c4b;color:white;border-color:#526076}
+button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+button:disabled{cursor:default;opacity:.38}
+button[aria-pressed=true],button[aria-pressed=true]:hover:enabled{color:var(--teal);background:#183937;border-color:#30776e}
+.actions{gap:4px}
+.icon,.text{background:transparent;border:1px solid transparent;padding:0;min-width:31px;min-height:30px;color:var(--hint)}
+.icon[aria-pressed=true]{border-color:transparent;background:#203c3d}
+.text{padding:1px 4px;gap:5px;min-height:25px;font-weight:500;font-size:12px}
+.text svg,.small svg{height:14px;width:14px}
+a.pill{margin-left:14px;color:var(--amber);background:#342c21;border-color:#61492d;border-radius:20px;font-size:13px;padding:0 16px}
+a.pill:hover{background:#483821}
+main.wrap{display:grid;grid-template-columns:var(--side) minmax(0,1fr) var(--side);gap:var(--gap);margin-top:15px}
+.column{display:flex;flex-direction:column;gap:var(--gap);min-width:0}
+section,dialog{padding:0 var(--pad) var(--pad);border:1px solid var(--border);border-radius:13px;background:var(--panel);box-shadow:0 2px 5px #03060b30;min-width:0}
+.title{height:51px}
+h2{font-size:16px;font-weight:650;letter-spacing:-.35px}
+h2 i{color:var(--teal)}
+h2 i svg{width:19px;height:19px}
+.small,select{font-size:12px;min-height:28px;padding:0 7px;border-radius:6px;gap:5px;font-weight:500}
+select{background-color:#222b38;max-width:125px;text-overflow:ellipsis}
+#size,#mode{font:12px var(--mono)}
+.check{position:relative;isolation:isolate;background:repeating-conic-gradient(#26303e 0 25%,#202835 0 50%) 0 0/20px 20px;border-radius:6px;overflow:hidden}
+canvas{display:block;image-rendering:pixelated}
+#pixel,#map{width:100%;touch-action:none;cursor:crosshair}
+#lines,#mesh{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,#0b141f44 1px,transparent 1px),linear-gradient(to bottom,#0b141f44 1px,transparent 1px);background-size:var(--unit,6.25%) var(--unit,6.25%);box-shadow:inset 0 0 0 1px #a4c1db17}
+#mesh{background:linear-gradient(to right,#ebfff831 1px,transparent 1px),linear-gradient(to bottom,#ebfff831 1px,transparent 1px);background-size:6.25% 10%}
+.cursor{display:none;position:absolute;pointer-events:none;border:2px solid #fff;box-shadow:0 0 0 1px #12222c,inset 0 0 0 1px #16212e77;background:#ffffff24}
+.readout{height:36px}
+.coord,#hex,.hint kbd{font:12px var(--mono);color:var(--hint)}
+#tools{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:4px}
+#tools button{height:39px;padding:0}
+#tools svg{height:20px;width:20px}
+.palette,.output{flex:1;display:flex;flex-direction:column;justify-content:space-between}
+#swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:3px 1px}
+#swatches button{min-height:0;aspect-ratio:1;border-radius:5px;background:var(--paint);border:1px solid #ffffff17;box-shadow:inset 0 -3px #0a102221}
+#swatches button:hover{background:var(--paint);border-color:white}
+#swatches button[aria-pressed=true]{outline:2px solid white;outline-offset:2px}
+.colorrow{margin-top:12px}
+.colorwell{background:var(--well);border:1px solid var(--border);border-radius:6px;cursor:pointer;padding:5px 10px 5px 6px;gap:8px}
+#brush{background:none;border:none;height:21px;width:24px;padding:0;cursor:pointer}
+#brush::-webkit-color-swatch-wrapper{padding:0}
+#brush::-webkit-color-swatch{border:0;border-radius:4px}
+#hex{color:#d6dfeb;font-size:13px}
+.live,.dot{color:var(--teal)}
+.live{letter-spacing:0;font:600 11px "Segoe UI",sans-serif;gap:5px;margin:2px 0 0 2px;background:#173635;padding:2px 7px;border-radius:9px}
+.live b,.dot{background:var(--teal);width:6px;height:6px;border-radius:50%}
+.playground{padding-bottom:0;flex:1;display:flex;flex-direction:column}
+#mapbox{margin:auto 0}
+.mapbar{height:53px}
+.mapbar .actions button{background:transparent;border-color:transparent;min-height:31px;font-size:12px;padding:0 9px}
+.mapbar .actions button[aria-pressed=true]{background:#1c3b3c;border-color:#306761}
+.mapbar .actions svg{width:16px;height:16px}
+.mapbar .actions button:hover{border-color:#546273}
+.mapbar .coord{margin-left:auto}
+#layer{margin-left:7px}
+.samples{padding:13px}
+#samples{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#samples button{padding:10px 12px;text-align:left;white-space:normal;gap:12px;justify-content:start;font-size:14px;line-height:1.25;min-width:0;background:#202834}
+#samples button[aria-pressed=true]{border-color:#43b8a7;background:#193638;color:#e5fbf7;box-shadow:inset 0 0 0 1px #4ec7b122}
+#samples button:hover{background:#2c3a49}
+#samples small{display:block;color:var(--hint);font-size:11px;font-weight:400;margin-top:4px}
+#samples canvas{width:40px;height:40px}
+#tiles{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:5px}
+#tiles canvas{width:100%;background-size:14px 14px;box-shadow:inset 0 0 0 1px #46536850;padding:3px;border-radius:4px}
+#tiles canvas:hover,#tiles canvas.lit{outline:2px solid var(--amber)}
+.variants{padding-bottom:6px}
+.variants .readout{height:35px}
+.output{gap:9px}
+.output .title{height:41px;margin-top:4px}
+.scale{font-size:13px;color:#b4c1d2;margin-bottom:3px}
+.pair{display:flex;padding:3px;border:1px solid #303a49;gap:3px;border-radius:7px;background:var(--well)}
+.pair button{min-height:25px;padding:0 18px;border:0;background:transparent;font-size:12px}
+.pair button[aria-pressed=true]{color:#fff;background:#334052;border-radius:4px}
+button.primary,a.primary{color:#241b0f;background:var(--amber);border-color:#ffd07b;min-height:41px;font-size:14px;font-weight:700}
+button.primary:hover:enabled,a.primary:hover{background:#ffd078;color:#1e1810;border-color:#ffe3a5}
+.wide{min-height:37px}
+#engines{display:flex;align-items:center;justify-content:center;gap:7px;min-height:31px}
+footer.wrap{padding:8px 1px;color:#8999ac;font-size:12px}
+.hint{gap:8px}
+.hint svg{width:15px}
+.hint kbd{background:#202731;border:1px solid #334051;padding:1px 5px;border-radius:4px}
+dialog{color:var(--ink);width:min(435px,94vw);border-color:#415064;padding:25px;box-shadow:0 20px 80px #0009}
+dialog::backdrop{background:#05070bc9}
+dialog form{float:right;margin:-7px -9px 0 6px}
+dialog h2{font-size:21px;display:block}
+dialog h3{margin-top:21px}
+dialog p{margin-top:13px;color:#bfcede;line-height:1.5}
+dialog a.primary{display:flex;margin-top:20px}
+dialog .keys{font:13px/1.65 var(--mono);color:var(--teal)}
+dialog .wide{width:100%;margin-top:9px;justify-content:space-between}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);padding:11px 18px;background:#213b3b;border:1px solid #44776e;color:#e3fffa;border-radius:8px;box-shadow:0 4px 26px #080c13aa;display:none;pointer-events:none;text-align:center}
+#toast.on{display:block}
+@media(min-width:1350px){:root{--side:clamp(286px,21vw,315px);--gap:18px;--pad:18px}.title{height:60px}.mapbar{height:65px}.samples{padding:16px}}
+@media(max-width:1220px){:root{--side:24%;--pad:12px;--gap:12px}.wrap{width:calc(100% - 28px)}#samples button{padding:9px;gap:7px}#samples canvas{width:32px;height:32px}#samples small{font-size:10px}.title{height:49px}h2{font-size:15px}.mapbar .coord{display:none}#layer{margin-left:auto}#swatches{gap:7px}.small,select{font-size:11px}.atlas .coord{font-size:11px}}
+@media(max-width:1040px){:root{--side:245px}main.wrap{grid-template-columns:var(--side) minmax(0,1fr)}.atlas{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}.variants{display:flex;flex-direction:column}#tiles{max-width:295px;margin:auto;width:100%}#samples small{display:none}.hint{display:none}.playground{justify-content:center}.samples{padding:10px}#samples button{font-size:12px}.mapbar .actions button{padding:0 6px}}
+@media(max-width:785px){:root{--side:220px}.brand{gap:5px}h1{font-size:20px}.edition{display:none}#logo{width:32px;height:32px}.actions{gap:1px}a.pill{margin-left:4px;padding:0 10px}.live{display:none}#samples button{flex-direction:column;align-items:center}.mapbar{flex-wrap:wrap;height:auto;padding:9px 0}.atlas{grid-template-columns:var(--side) minmax(0,1fr)}.middle{align-self:start}.edit h2 i,.atlas h2 i,.palette h2 i{display:none}#swatches{gap:6px}.readout .coord{font-size:10px}.palette{flex:auto}.column{justify-content:start}}
+@media(max-width:680px){main.wrap{display:flex;flex-direction:column;margin-top:10px}.wrap{width:min(100% - 20px,510px)}.head{height:auto;padding:9px 0;flex-wrap:wrap}.head .actions{width:100%}.head .brand{width:100%;height:32px}.head .actions>.pill{position:absolute;right:max(12px,50vw - 255px);top:9px}.head .actions{gap:9px}.head .icon{background:#1e2531}.head .actions .sep{margin-left:auto}.edition,.live{display:flex}.edit{display:grid;grid-template-columns:55% minmax(0,1fr);gap:8px}#tools{gap:3px}#tools button{height:32px;min-height:32px}#tools svg{width:16px}.edit section{padding:0 8px 9px}.colorrow{flex-wrap:wrap;gap:2px;margin-top:6px}.palette .title{flex-wrap:wrap;height:auto;padding:9px 0;gap:4px}#swatches{grid-template-columns:repeat(4,1fr)}.colorwell{padding:4px;gap:4px}#hex{font-size:11px}.palette .text{font-size:11px}#size{font-size:10px;padding:0 4px}.edit .title h2{font-size:14px}.middle{width:100%}.atlas{display:flex}.readout .text{font-size:11px}.readout .text i{display:none}.playground .actions .icon{min-width:26px}.mapbar .coord{display:none}#layer{max-width:96px}.output{gap:10px}.mapbar .actions button{font-size:11px}.samples{order:-1}#samples button{flex-direction:row;justify-content:center;padding:8px 2px;gap:6px}#samples canvas{width:24px;height:24px}#samples{gap:5px}}
+@media(max-width:410px){.live,.edition{display:none}.title h2{font-size:14px}#samples button{flex-direction:column}#swatches{grid-template-columns:repeat(3,1fr)}.palette #swatches button{aspect-ratio:1.25}.palette .title{padding-bottom:6px}.edit .readout .coord{font-size:9px}.edit{grid-template-columns:56% minmax(0,1fr)}.playground .title h2 i{display:none}.text svg{width:12px}#tools svg{width:15px}.edit .title{gap:2px}#size{padding:0 3px}.mapbar{gap:5px}#layer{margin-left:auto}.colorrow .text{min-height:22px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(min-width:1041px) and (max-height:750px){.wrap{max-width:1236px}.head{height:56px}main.wrap{margin-top:13px}.row.title{height:50px}.output .title{height:39px}.mapbar{height:52px}.samples{padding:12px}}
+@media(min-width:1350px) and (max-height:750px){:root{--pad:16px;--gap:15px;--side:276px}}
+@media(max-width:365px){.edit{display:flex}.edit .palette #swatches{grid-template-columns:repeat(6,1fr)}.palette #swatches button{aspect-ratio:1}.palette .title{padding-bottom:9px}}
+</style>
+</head>
+<body>
+<header><div class="wrap head">
+  <div class="brand"><canvas width="24" height="24" id="logo" aria-hidden="true"></canvas>
+    <h1>TileMap <span>Studio</span></h1><b class="edition">Free</b>
+  </div>
+  <div class="actions">
+    <button class="icon" id="open" title="Open a saved map" aria-label="Open saved map" data-i="folder"></button>
+    <input type="file" hidden accept=".json,application/json" id="mapfile">
+    <button class="icon" id="undo" title="Undo (Ctrl Z)" aria-label="Undo" data-i="undo"></button>
+    <button class="icon" id="redo" title="Redo (Ctrl Shift Z)" aria-label="Redo" data-i="redo"></button>
+    <i class="sep"></i>
+    <button class="icon" id="help" title="Quick guide and shortcuts" aria-label="Quick guide" data-i="help"></button>
+    <a class="pill" href="https://relaycraftstudio.gumroad.com/l/tilemap-autotile-studio/ICEBREAK40?utm_source=github_pages&amp;utm_medium=webapp&amp;utm_campaign=icebreak_7d" target="_blank" rel="noopener noreferrer">Full · 40% OFF ↗</a>
+  </div>
+</div></header>
+<main class="wrap">
+  <div class="column edit">
+    <section>
+      <div class="row title"><h2><i data-i="pencil"></i>Tile editor</h2><button class="small" id="size" data-lock title="Unlock 32 × 32">16 × 16<i data-i="lock"></i></button></div>
+      <div class="check" id="artboard"><canvas id="pixel" width="16" height="16" aria-label="Tile pixels"></canvas><div id="lines"></div><div class="cursor"></div></div>
+      <div class="row readout"><span class="coord" id="pxCoord">X 00 &nbsp; Y 00</span>
+        <button class="text" id="clearTile" title="Start a blank tile"><i data-i="blank"></i>Blank tile</button></div>
+      <div id="tools">
+        <button data-tool="pencil" title="Pencil (P)" aria-label="Pencil" data-i="pencil"></button>
+        <button data-tool="erase" title="Eraser (E)" aria-label="Eraser" data-i="erase"></button>
+        <button data-tool="bucket" title="Bucket fill (B)" aria-label="Bucket fill" data-i="bucket"></button>
+        <button data-tool="pick" title="Eyedropper (I)" aria-label="Eyedropper" data-i="pick"></button>
+        <button id="mirror" title="Mirror X (M)" aria-label="Mirror X" data-i="mirror"></button>
+      </div>
+    </section>
+    <section class="palette">
+      <div class="row title"><h2><i data-i="palette"></i>Palette</h2><button class="text" data-lock><i data-i="lock"></i>Swap</button></div>
+      <div id="swatches"></div>
+      <div class="row colorrow"><label class="colorwell" title="Choose a brush color"><input type="color" id="brush" aria-label="Custom brush color"><span id="hex"></span></label>
+        <button class="text" id="replace" title="Paint the selected palette slot with the brush color"><i data-i="drop"></i>Replace</button></div>
+    </section>
+  </div>
+  <div class="column middle">
+    <section class="playground">
+      <div class="row title"><h2><i data-i="map"></i>Map playground <span class="live"><b></b>Live</span></h2>
+        <div class="actions">
+          <button id="scenery" class="icon" title="Toggle scenery and backdrop" aria-label="Toggle scenery" data-i="tree"></button>
+          <button id="grid" class="icon" title="Map grid (G)" aria-label="Map grid" data-i="grid"></button>
+          <button id="restore" class="icon" title="Restore sample map" aria-label="Restore sample map" data-i="reset"></button>
+          <button id="clearMap" class="icon" title="Clear this map layer" aria-label="Clear layer" data-i="trash"></button>
+        </div>
+      </div>
+      <div class="check" id="mapbox"><canvas id="map" aria-label="Interactive 16 by 10 map"></canvas><div id="mesh" hidden></div><div class="cursor"></div></div>
+      <div class="row mapbar">
+        <div class="actions"><button id="paint"><i data-i="pencil"></i>Paint</button><button id="remove"><i data-i="erase"></i>Erase</button></div>
+        <button id="layer" class="text" data-lock><i data-i="layer"></i>Ground<i data-i="lock"></i></button>
+        <span class="coord" id="xy">X 00 &nbsp; Y 00</span>
+      </div>
+    </section>
+    <section class="samples">
+      <div id="samples"></div>
+    </section>
+  </div>
+  <div class="column atlas">
+    <section class="variants">
+      <div class="row title"><h2><i data-i="tiles"></i>Tile atlas</h2><button class="small" id="mode" data-lock title="Unlock 47 blob tiles">16 tiles<i data-i="lock"></i></button></div>
+      <div id="tiles" role="img" aria-label="Generated tile variants"></div>
+      <div class="row readout"><span class="coord" id="kind"></span><span class="coord" id="dims"></span></div>
+    </section>
+    <section class="output">
+      <div class="row title"><h2><i data-i="save"></i>Export</h2><button class="text" data-lock><i data-i="lock"></i>Padding</button></div>
+      <div class="row scale"><span>PNG scale</span><div class="pair"><button id="one">1×</button><button id="two">2×</button></div></div>
+      <button class="primary" id="png"><i data-i="download"></i>Export PNG</button>
+      <button class="wide" id="json"><i data-i="code"></i>Save map JSON</button>
+      <button class="text" id="engines" data-lock><i data-i="lock"></i>Engine exports</button>
+    </section>
+  </div>
+</main>
+<footer class="wrap"><span><b class="dot"></b>Local only</span><span class="hint"><i data-i="mouse"></i>Drag to paint <i class="sep"></i> Right-click to erase <i class="sep"></i> <kbd>G</kbd> Grid</span><span>RelayCraft Studio</span></footer>
+<dialog id="guide">
+  <form method="dialog"><button class="icon" aria-label="Close guide" data-i="close"></button></form>
+  <h2>Paint your first map</h2>
+  <p>Pick a sample or start a blank tile. Draw details in the middle, outlines at the edges and soil along the bottom. The editor extends the middle wherever two tiles meet.</p>
+  <p>Drag on the map to join tiles. Right-click to erase. The tree button hides preview scenery. The atlas contains only tile art.</p>
+  <p>Choose a swatch, pick a brush color and press Replace to recolor matching pixels. Samples reset your work. Undo restores it.</p>
+  <p>Save map JSON keeps your pixels and layout. Open it with the folder button before continuing another day. Closing this page discards unsaved changes.</p>
+  <p class="keys">P Pencil · E Eraser · B Fill · I Pick · M Mirror X · G Grid<br>Ctrl / Cmd + Z Undo · Shift + Ctrl / Cmd + Z Redo</p>
+  <h3>Honest scope &amp; privacy</h3>
+  <p>100% deterministic local canvas math. Zero cloud uploads or generative AI at runtime. Code and copy were AI-assisted. Only links you choose to open leave this file.</p>
+</dialog>
+<dialog id="upgrade">
+  <form method="dialog"><button class="icon" data-i="close" aria-label="Close upgrade"></button></form>
+  <h2>Ready for bigger maps?</h2>
+  <p>Try before you buy. Keep painting here and export as many watermark-free atlases as you like.</p>
+  <p><strong>Standard · $9 → $5.40</strong><br>Draw 32 × 32 tiles, join inner corners with 47 variants, swap eight palettes and paint three layers. Get padded atlases, Godot 4, Unity and Tiled files plus 12 tilesets.</p>
+  <p><strong>Commercial Studio · $24 → $14.40</strong><br>All Standard features, 24 tilesets in total, collision maps and team and client rights.</p>
+  <p>Winter Sale 2026 ends Jan 5, 2027. Use <strong>ICEBREAK40</strong> for 40% off.</p>
+  <a class="primary" href="https://relaycraftstudio.gumroad.com/l/tilemap-autotile-studio/ICEBREAK40?utm_source=github_pages&amp;utm_medium=webapp&amp;utm_campaign=icebreak_7d" target="_blank" rel="noopener noreferrer">See both editions ↗</a>
+</dialog>
+
+<div id="toast" role="status"></div>
+<script>
+"use strict";
+const samples=[{"style": "meadow", "name": "Grass/Dirt Meadow", "label": "Meadow", "caption": "Grass & dirt", "ground": ["................", "..####.....###..", ".######...#####.", ".########..###..", "..########......", "....##########..", ".##..##########.", ".##...####..###.", ".......##.......", "................"], "pixels": [null, null, "#172c32", "#172c32", "#172c32", "#172c32", "#172c32", "#172c32", "#172c32", "#172c32", "#172c32", "#172c32", "#172c32", "#172c32", null, null, null, "#172c32", "#a5dc4f", "#e1f97a", "#e1f97a", "#a5dc4f", "#a5dc4f", "#e1f97a", "#a5dc4f", "#e1f97a", "#e1f97a", "#a5dc4f", "#a5dc4f", "#a5dc4f", "#172c32", null, "#172c32", "#a5dc4f", "#e1f97a", "#a5dc4f", "#71b947", "#a5dc4f", "#a5dc4f", "#a5dc4f", "#a5dc4f", "#71b947", "#a5dc4f", "#71b947", "#e1f97a", "#a5dc4f", "#a5dc4f", "#172c32", "#172c32", "#a5dc4f", "#71b947", "#71b947", "#71b947", "#71b947", "#71b947", "#71b947", "#71b947", "#71b947", "#71b947", "#71b947", "#71b947", "#71b947", "#418e44", "#172c32", "#172c32", "#a5dc4f", "#71b947", "#71b947", "#71b947", "#418e44", "#71b947", "#71b947", "#71b947", "#71b947", "#a5dc4f", "#71b947", "#71b947", "#71b947", "#418e44", "#172c32", "#172c32", "#a5dc4f", "#71b947", "#71b947", "#418e44", "#71b947", "#71b947", "#71b947", "#71b947", "#71b947", "#71b947", "#71b947", "#71b947", "#71b947", "#418e44", "#172c32", "#172c32", "#71b947", "#71b947", "#71b947", "#71b947", "#71b947", "#71b947", "#71b947", "#71b947", "#71b947", "#71b947", "#71b947", "#71b947", "#71b947", "#20533b", "#172c32", "#172c32", "#a5dc4f", "#71b947", "#71b947", "#71b947", "#71b947", "#71b947", "#71b947", "#71b947", "#71b947", "#71b947", "#71b947", "#a5dc4f", "#71b947", "#418e44", "#172c32", "#172c32", "#71b947", "#71b947", "#418e44", "#71b947", "#71b947", "#71b947", "#71b947", "#71b947", "#71b947", "#71b947", "#71b947", "#71b947", "#418e44", "#71b947", "#172c32", "#172c32", "#418e44", "#71b947", "#71b947", "#418e44", "#71b947", "#71b947", "#418e44", "#418e44", "#71b947", "#71b947", "#418e44", "#71b947", "#71b947", "#418e44", "#172c32", "#172c32", "#20533b", "#418e44", "#418e44", "#20533b", "#71b947", "#418e44", "#20533b", "#20533b", "#418e44", "#418e44", "#20533b", "#418e44", "#418e44", "#20533b", "#172c32", "#172c32", "#502e31", "#20533b", "#b86638", "#8b4932", "#20533b", "#b86638", "#8b4932", "#8b4932", "#502e31", "#20533b", "#b86638", "#b86638", "#8b4932", "#20533b", "#172c32", "#172c32", "#502e31", "#b86638", "#eda651", "#eda651", "#b86638", "#8b4932", "#b86638", "#eda651", "#eda651", "#b86638", "#8b4932", "#b86638", "#8b4932", "#b86638", "#172c32", "#172c32", "#502e31", "#8b4932", "#b86638", "#b86638", "#8b4932", "#502e31", "#8b4932", "#b86638", "#8b4932", "#b86638", "#b86638", "#502e31", "#8b4932", "#b86638", "#172c32", null, "#172c32", "#502e31", "#502e31", "#8b4932", "#8b4932", "#502e31", "#502e31", "#502e31", "#8b4932", "#8b4932", "#502e31", "#8b4932", "#502e31", "#172c32", null, null, null, "#172c32", "#172c32", "#172c32", "#172c32", "#172c32", "#172c32", "#172c32", "#172c32", "#172c32", "#172c32", "#172c32", "#172c32", null, null], "palette": ["#172c32", "#502e31", "#20533b", "#418e44", "#71b947", "#a5dc4f", "#e1f97a", "#8b4932", "#b86638", "#eda651", "#fff5bd", "#ff7059"]}, {"style": "dungeon", "name": "Stone Dungeon Wall", "label": "Dungeon", "caption": "Stone wall", "ground": ["................", ".######.#######.", ".##...####..###.", ".##...#.....###.", ".####.#..######.", "....###..#..#...", ".####....#..###.", ".#.########..##.", ".###......#####.", "................"], "pixels": [null, null, "#161728", "#161728", "#161728", "#161728", "#161728", "#161728", "#161728", "#161728", "#161728", "#161728", "#161728", "#161728", null, null, null, "#161728", "#b3cbda", "#899aba", "#899aba", "#899aba", "#899aba", "#161728", "#b3cbda", "#899aba", "#899aba", "#899aba", "#899aba", "#899aba", "#161728", null, "#161728", "#899aba", "#616e8c", "#616e8c", "#616e8c", "#616e8c", "#444b68", "#161728", "#616e8c", "#616e8c", "#616e8c", "#616e8c", "#899aba", "#616e8c", "#444b68", "#161728", "#161728", "#616e8c", "#616e8c", "#616e8c", "#444b68", "#616e8c", "#30334c", "#161728", "#616e8c", "#616e8c", "#444b68", "#616e8c", "#616e8c", "#616e8c", "#444b68", "#161728", "#161728", "#444b68", "#30334c", "#30334c", "#30334c", "#30334c", "#23243c", "#161728", "#30334c", "#30334c", "#30334c", "#30334c", "#30334c", "#30334c", "#30334c", "#161728", "#161728", "#23243c", "#23243c", "#23243c", "#23243c", "#23243c", "#23243c", "#23243c", "#23243c", "#23243c", "#23243c", "#23243c", "#23243c", "#23243c", "#23243c", "#161728", "#161728", "#899aba", "#899aba", "#161728", "#b3cbda", "#899aba", "#899aba", "#899aba", "#899aba", "#899aba", "#899aba", "#161728", "#b3cbda", "#899aba", "#899aba", "#161728", "#161728", "#616e8c", "#616e8c", "#161728", "#899aba", "#616e8c", "#616e8c", "#616e8c", "#616e8c", "#616e8c", "#444b68", "#161728", "#899aba", "#616e8c", "#616e8c", "#161728", "#161728", "#444b68", "#30334c", "#161728", "#616e8c", "#616e8c", "#616e8c", "#444b68", "#616e8c", "#616e8c", "#444b68", "#161728", "#616e8c", "#616e8c", "#444b68", "#161728", "#161728", "#30334c", "#30334c", "#161728", "#30334c", "#30334c", "#30334c", "#30334c", "#30334c", "#30334c", "#30334c", "#161728", "#30334c", "#30334c", "#30334c", "#161728", "#161728", "#23243c", "#23243c", "#23243c", "#23243c", "#23243c", "#23243c", "#23243c", "#23243c", "#23243c", "#23243c", "#23243c", "#23243c", "#23243c", "#23243c", "#161728", "#161728", "#504a68", "#36354d", "#36354d", "#36354d", "#504a68", "#23243c", "#161728", "#36354d", "#504a68", "#504a68", "#36354d", "#36354d", "#36354d", "#504a68", "#161728", "#161728", "#36354d", "#36354d", "#36354d", "#23243c", "#36354d", "#23243c", "#161728", "#36354d", "#36354d", "#36354d", "#36354d", "#23243c", "#36354d", "#36354d", "#161728", "#161728", "#23243c", "#23243c", "#23243c", "#23243c", "#23243c", "#23243c", "#161728", "#23243c", "#23243c", "#23243c", "#23243c", "#23243c", "#23243c", "#23243c", "#161728", null, "#161728", "#30334c", "#30334c", "#30334c", "#30334c", "#23243c", "#161728", "#30334c", "#30334c", "#30334c", "#30334c", "#30334c", "#23243c", "#161728", null, null, null, "#161728", "#161728", "#161728", "#161728", "#161728", "#161728", "#161728", "#161728", "#161728", "#161728", "#161728", "#161728", null, null], "palette": ["#161728", "#23243c", "#30334c", "#444b68", "#616e8c", "#899aba", "#b3cbda", "#36354d", "#504a68", "#796384", "#55e5d6", "#ffab5b"]}, {"style": "shoreline", "name": "Retro Water Shoreline", "label": "Shoreline", "caption": "Retro water", "ground": ["................", ".......#####....", ".###..#######...", ".#######...####.", "..####.....####.", "....###..####...", "...##########...", "....#####..####.", "......##....##..", "................"], "pixels": [null, null, "#183651", "#183651", "#183651", "#183651", "#183651", "#183651", "#183651", "#183651", "#183651", "#183651", "#183651", "#183651", null, null, null, "#183651", "#c4fff7", "#c4fff7", "#c4fff7", "#37d6e4", "#37d6e4", "#37d6e4", "#37d6e4", "#37d6e4", "#c4fff7", "#c4fff7", "#c4fff7", "#37d6e4", "#183651", null, "#183651", "#c4fff7", "#37d6e4", "#37d6e4", "#37d6e4", "#37d6e4", "#c4fff7", "#c4fff7", "#37d6e4", "#37d6e4", "#37d6e4", "#129ed1", "#129ed1", "#37d6e4", "#37d6e4", "#183651", "#183651", "#37d6e4", "#129ed1", "#129ed1", "#129ed1", "#129ed1", "#129ed1", "#37d6e4", "#129ed1", "#129ed1", "#129ed1", "#129ed1", "#129ed1", "#129ed1", "#129ed1", "#183651", "#183651", "#37d6e4", "#129ed1", "#129ed1", "#129ed1", "#129ed1", "#129ed1", "#129ed1", "#129ed1", "#129ed1", "#129ed1", "#129ed1", "#37d6e4", "#37d6e4", "#129ed1", "#183651", "#183651", "#129ed1", "#129ed1", "#129ed1", "#37d6e4", "#37d6e4", "#c4fff7", "#129ed1", "#129ed1", "#129ed1", "#129ed1", "#129ed1", "#129ed1", "#129ed1", "#129ed1", "#183651", "#183651", "#129ed1", "#129ed1", "#129ed1", "#129ed1", "#129ed1", "#129ed1", "#129ed1", "#129ed1", "#129ed1", "#137bbb", "#129ed1", "#129ed1", "#129ed1", "#129ed1", "#183651", "#183651", "#37d6e4", "#129ed1", "#129ed1", "#129ed1", "#137bbb", "#129ed1", "#129ed1", "#129ed1", "#129ed1", "#129ed1", "#129ed1", "#37d6e4", "#37d6e4", "#129ed1", "#183651", "#183651", "#129ed1", "#37d6e4", "#129ed1", "#129ed1", "#129ed1", "#129ed1", "#129ed1", "#129ed1", "#129ed1", "#129ed1", "#37d6e4", "#c4fff7", "#37d6e4", "#129ed1", "#183651", "#183651", "#c4fff7", "#37d6e4", "#37d6e4", "#129ed1", "#129ed1", "#129ed1", "#129ed1", "#37d6e4", "#37d6e4", "#37d6e4", "#129ed1", "#129ed1", "#37d6e4", "#37d6e4", "#183651", "#183651", "#37d6e4", "#c4fff7", "#c4fff7", "#c4fff7", "#c4fff7", "#37d6e4", "#37d6e4", "#c4fff7", "#c4fff7", "#c4fff7", "#c4fff7", "#c4fff7", "#c4fff7", "#37d6e4", "#183651", "#183651", "#fff3b3", "#f8c36e", "#f8c36e", "#f8c36e", "#f8c36e", "#c4fff7", "#c4fff7", "#f8c36e", "#f8c36e", "#f8c36e", "#fff3b3", "#f8c36e", "#f8c36e", "#f8c36e", "#183651", "#183651", "#f8c36e", "#d98a4c", "#d98a4c", "#a45c41", "#f8c36e", "#f8c36e", "#f8c36e", "#f8c36e", "#d98a4c", "#d98a4c", "#f8c36e", "#f8c36e", "#d98a4c", "#f8c36e", "#183651", "#183651", "#d98a4c", "#a45c41", "#d98a4c", "#d98a4c", "#d98a4c", "#a45c41", "#d98a4c", "#d98a4c", "#d98a4c", "#d98a4c", "#a45c41", "#d98a4c", "#d98a4c", "#d98a4c", "#183651", null, "#183651", "#a45c41", "#a45c41", "#663e3b", "#a45c41", "#a45c41", "#a45c41", "#a45c41", "#a45c41", "#a45c41", "#663e3b", "#a45c41", "#a45c41", "#183651", null, null, null, "#183651", "#183651", "#183651", "#183651", "#183651", "#183651", "#183651", "#183651", "#183651", "#183651", "#183651", "#183651", null, null], "palette": ["#183651", "#663e3b", "#114d84", "#137bbb", "#129ed1", "#37d6e4", "#c4fff7", "#a45c41", "#d98a4c", "#f8c36e", "#fff3b3", "#ff6963"]}], tables={"cardinal":{"columns":4,"masks":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],"patterns":[[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255],[80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255],[0,1,2,3,4,5,6,7,8,9,10,11,12,8,9,10,16,17,18,19,20,21,22,23,24,25,26,27,28,24,25,26,32,33,34,35,36,37,38,39,40,41,42,43,44,40,41,42,48,49,50,51,52,53,54,55,56,57,58,59,60,56,57,58,64,65,66,67,68,69,70,71,72,73,74,75,76,72,73,74,80,81,82,83,84,85,86,87,88,89,90,91,92,88,89,90,96,97,98,99,100,101,102,103,104,105,106,107,108,104,105,106,112,113,114,115,116,117,118,119,120,121,122,123,124,120,121,122,128,129,130,131,132,133,134,135,136,137,138,139,140,136,137,138,144,145,146,147,148,149,150,151,152,153,154,155,156,152,153,154,160,161,162,163,164,165,166,167,168,169,170,171,172,168,169,170,176,177,178,179,180,181,182,183,184,185,186,187,188,184,185,186,192,193,194,195,196,197,198,199,200,201,202,203,204,200,201,202,208,209,210,211,212,213,214,215,216,217,218,219,220,216,217,218,224,225,226,227,228,229,230,231,232,233,234,235,236,232,233,234,240,241,242,243,244,245,246,247,248,249,250,251,252,248,249,250],[80,81,82,83,84,85,86,87,88,89,90,91,92,88,89,90,96,97,98,99,100,101,102,103,104,105,106,107,108,104,105,106,112,113,114,115,116,117,118,119,120,121,122,123,124,120,121,122,48,49,50,51,52,53,54,55,56,57,58,59,60,56,57,58,64,65,66,67,68,69,70,71,72,73,74,75,76,72,73,74,80,81,82,83,84,85,86,87,88,89,90,91,92,88,89,90,96,97,98,99,100,101,102,103,104,105,106,107,108,104,105,106,112,113,114,115,116,117,118,119,120,121,122,123,124,120,121,122,128,129,130,131,132,133,134,135,136,137,138,139,140,136,137,138,144,145,146,147,148,149,150,151,152,153,154,155,156,152,153,154,160,161,162,163,164,165,166,167,168,169,170,171,172,168,169,170,176,177,178,179,180,181,182,183,184,185,186,187,188,184,185,186,192,193,194,195,196,197,198,199,200,201,202,203,204,200,201,202,208,209,210,211,212,213,214,215,216,217,218,219,220,216,217,218,224,225,226,227,228,229,230,231,232,233,234,235,236,232,233,234,240,241,242,243,244,245,246,247,248,249,250,251,252,248,249,250],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63],[80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63],[0,1,2,3,4,5,6,7,8,9,10,11,12,8,9,10,16,17,18,19,20,21,22,23,24,25,26,27,28,24,25,26,32,33,34,35,36,37,38,39,40,41,42,43,44,40,41,42,48,49,50,51,52,53,54,55,56,57,58,59,60,56,57,58,64,65,66,67,68,69,70,71,72,73,74,75,76,72,73,74,80,81,82,83,84,85,86,87,88,89,90,91,92,88,89,90,96,97,98,99,100,101,102,103,104,105,106,107,108,104,105,106,112,113,114,115,116,117,118,119,120,121,122,123,124,120,121,122,128,129,130,131,132,133,134,135,136,137,138,139,140,136,137,138,48,49,50,51,52,53,54,55,56,57,58,59,60,56,57,58,64,65,66,67,68,69,70,71,72,73,74,75,76,72,73,74,80,81,82,83,84,85,86,87,88,89,90,91,92,88,89,90,96,97,98,99,100,101,102,103,104,105,106,107,108,104,105,106,112,113,114,115,116,117,118,119,120,121,122,123,124,120,121,122,128,129,130,131,132,133,134,135,136,137,138,139,140,136,137,138,48,49,50,51,52,53,54,55,56,57,58,59,60,56,57,58],[80,81,82,83,84,85,86,87,88,89,90,91,92,88,89,90,96,97,98,99,100,101,102,103,104,105,106,107,108,104,105,106,112,113,114,115,116,117,118,119,120,121,122,123,124,120,121,122,48,49,50,51,52,53,54,55,56,57,58,59,60,56,57,58,64,65,66,67,68,69,70,71,72,73,74,75,76,72,73,74,80,81,82,83,84,85,86,87,88,89,90,91,92,88,89,90,96,97,98,99,100,101,102,103,104,105,106,107,108,104,105,106,112,113,114,115,116,117,118,119,120,121,122,123,124,120,121,122,128,129,130,131,132,133,134,135,136,137,138,139,140,136,137,138,48,49,50,51,52,53,54,55,56,57,58,59,60,56,57,58,64,65,66,67,68,69,70,71,72,73,74,75,76,72,73,74,80,81,82,83,84,85,86,87,88,89,90,91,92,88,89,90,96,97,98,99,100,101,102,103,104,105,106,107,108,104,105,106,112,113,114,115,116,117,118,119,120,121,122,123,124,120,121,122,128,129,130,131,132,133,134,135,136,137,138,139,140,136,137,138,48,49,50,51,52,53,54,55,56,57,58,59,60,56,57,58],[5,6,7,3,4,5,6,7,8,9,10,11,12,13,14,15,21,22,23,19,20,21,22,23,24,25,26,27,28,29,30,31,37,38,39,35,36,37,38,39,40,41,42,43,44,45,46,47,53,54,55,51,52,53,54,55,56,57,58,59,60,61,62,63,69,70,71,67,68,69,70,71,72,73,74,75,76,77,78,79,85,86,87,83,84,85,86,87,88,89,90,91,92,93,94,95,101,102,103,99,100,101,102,103,104,105,106,107,108,109,110,111,117,118,119,115,116,117,118,119,120,121,122,123,124,125,126,127,133,134,135,131,132,133,134,135,136,137,138,139,140,141,142,143,149,150,151,147,148,149,150,151,152,153,154,155,156,157,158,159,165,166,167,163,164,165,166,167,168,169,170,171,172,173,174,175,181,182,183,179,180,181,182,183,184,185,186,187,188,189,190,191,197,198,199,195,196,197,198,199,200,201,202,203,204,205,206,207,213,214,215,211,212,213,214,215,216,217,218,219,220,221,222,223,229,230,231,227,228,229,230,231,232,233,234,235,236,237,238,239,245,246,247,243,244,245,246,247,248,249,250,251,252,253,254,255],[85,86,87,83,84,85,86,87,88,89,90,91,92,93,94,95,101,102,103,99,100,101,102,103,104,105,106,107,108,109,110,111,117,118,119,115,116,117,118,119,120,121,122,123,124,125,126,127,53,54,55,51,52,53,54,55,56,57,58,59,60,61,62,63,69,70,71,67,68,69,70,71,72,73,74,75,76,77,78,79,85,86,87,83,84,85,86,87,88,89,90,91,92,93,94,95,101,102,103,99,100,101,102,103,104,105,106,107,108,109,110,111,117,118,119,115,116,117,118,119,120,121,122,123,124,125,126,127,133,134,135,131,132,133,134,135,136,137,138,139,140,141,142,143,149,150,151,147,148,149,150,151,152,153,154,155,156,157,158,159,165,166,167,163,164,165,166,167,168,169,170,171,172,173,174,175,181,182,183,179,180,181,182,183,184,185,186,187,188,189,190,191,197,198,199,195,196,197,198,199,200,201,202,203,204,205,206,207,213,214,215,211,212,213,214,215,216,217,218,219,220,221,222,223,229,230,231,227,228,229,230,231,232,233,234,235,236,237,238,239,245,246,247,243,244,245,246,247,248,249,250,251,252,253,254,255],[5,6,7,3,4,5,6,7,8,9,10,11,12,8,9,10,21,22,23,19,20,21,22,23,24,25,26,27,28,24,25,26,37,38,39,35,36,37,38,39,40,41,42,43,44,40,41,42,53,54,55,51,52,53,54,55,56,57,58,59,60,56,57,58,69,70,71,67,68,69,70,71,72,73,74,75,76,72,73,74,85,86,87,83,84,85,86,87,88,89,90,91,92,88,89,90,101,102,103,99,100,101,102,103,104,105,106,107,108,104,105,106,117,118,119,115,116,117,118,119,120,121,122,123,124,120,121,122,133,134,135,131,132,133,134,135,136,137,138,139,140,136,137,138,149,150,151,147,148,149,150,151,152,153,154,155,156,152,153,154,165,166,167,163,164,165,166,167,168,169,170,171,172,168,169,170,181,182,183,179,180,181,182,183,184,185,186,187,188,184,185,186,197,198,199,195,196,197,198,199,200,201,202,203,204,200,201,202,213,214,215,211,212,213,214,215,216,217,218,219,220,216,217,218,229,230,231,227,228,229,230,231,232,233,234,235,236,232,233,234,245,246,247,243,244,245,246,247,248,249,250,251,252,248,249,250],[85,86,87,83,84,85,86,87,88,89,90,91,92,88,89,90,101,102,103,99,100,101,102,103,104,105,106,107,108,104,105,106,117,118,119,115,116,117,118,119,120,121,122,123,124,120,121,122,53,54,55,51,52,53,54,55,56,57,58,59,60,56,57,58,69,70,71,67,68,69,70,71,72,73,74,75,76,72,73,74,85,86,87,83,84,85,86,87,88,89,90,91,92,88,89,90,101,102,103,99,100,101,102,103,104,105,106,107,108,104,105,106,117,118,119,115,116,117,118,119,120,121,122,123,124,120,121,122,133,134,135,131,132,133,134,135,136,137,138,139,140,136,137,138,149,150,151,147,148,149,150,151,152,153,154,155,156,152,153,154,165,166,167,163,164,165,166,167,168,169,170,171,172,168,169,170,181,182,183,179,180,181,182,183,184,185,186,187,188,184,185,186,197,198,199,195,196,197,198,199,200,201,202,203,204,200,201,202,213,214,215,211,212,213,214,215,216,217,218,219,220,216,217,218,229,230,231,227,228,229,230,231,232,233,234,235,236,232,233,234,245,246,247,243,244,245,246,247,248,249,250,251,252,248,249,250],[5,6,7,3,4,5,6,7,8,9,10,11,12,13,14,15,21,22,23,19,20,21,22,23,24,25,26,27,28,29,30,31,37,38,39,35,36,37,38,39,40,41,42,43,44,45,46,47,53,54,55,51,52,53,54,55,56,57,58,59,60,61,62,63,69,70,71,67,68,69,70,71,72,73,74,75,76,77,78,79,85,86,87,83,84,85,86,87,88,89,90,91,92,93,94,95,101,102,103,99,100,101,102,103,104,105,106,107,108,109,110,111,117,118,119,115,116,117,118,119,120,121,122,123,124,125,126,127,133,134,135,131,132,133,134,135,136,137,138,139,140,141,142,143,53,54,55,51,52,53,54,55,56,57,58,59,60,61,62,63,69,70,71,67,68,69,70,71,72,73,74,75,76,77,78,79,85,86,87,83,84,85,86,87,88,89,90,91,92,93,94,95,101,102,103,99,100,101,102,103,104,105,106,107,108,109,110,111,117,118,119,115,116,117,118,119,120,121,122,123,124,125,126,127,133,134,135,131,132,133,134,135,136,137,138,139,140,141,142,143,53,54,55,51,52,53,54,55,56,57,58,59,60,61,62,63],[85,86,87,83,84,85,86,87,88,89,90,91,92,93,94,95,101,102,103,99,100,101,102,103,104,105,106,107,108,109,110,111,117,118,119,115,116,117,118,119,120,121,122,123,124,125,126,127,53,54,55,51,52,53,54,55,56,57,58,59,60,61,62,63,69,70,71,67,68,69,70,71,72,73,74,75,76,77,78,79,85,86,87,83,84,85,86,87,88,89,90,91,92,93,94,95,101,102,103,99,100,101,102,103,104,105,106,107,108,109,110,111,117,118,119,115,116,117,118,119,120,121,122,123,124,125,126,127,133,134,135,131,132,133,134,135,136,137,138,139,140,141,142,143,53,54,55,51,52,53,54,55,56,57,58,59,60,61,62,63,69,70,71,67,68,69,70,71,72,73,74,75,76,77,78,79,85,86,87,83,84,85,86,87,88,89,90,91,92,93,94,95,101,102,103,99,100,101,102,103,104,105,106,107,108,109,110,111,117,118,119,115,116,117,118,119,120,121,122,123,124,125,126,127,133,134,135,131,132,133,134,135,136,137,138,139,140,141,142,143,53,54,55,51,52,53,54,55,56,57,58,59,60,61,62,63],[5,6,7,3,4,5,6,7,8,9,10,11,12,8,9,10,21,22,23,19,20,21,22,23,24,25,26,27,28,24,25,26,37,38,39,35,36,37,38,39,40,41,42,43,44,40,41,42,53,54,55,51,52,53,54,55,56,57,58,59,60,56,57,58,69,70,71,67,68,69,70,71,72,73,74,75,76,72,73,74,85,86,87,83,84,85,86,87,88,89,90,91,92,88,89,90,101,102,103,99,100,101,102,103,104,105,106,107,108,104,105,106,117,118,119,115,116,117,118,119,120,121,122,123,124,120,121,122,133,134,135,131,132,133,134,135,136,137,138,139,140,136,137,138,53,54,55,51,52,53,54,55,56,57,58,59,60,56,57,58,69,70,71,67,68,69,70,71,72,73,74,75,76,72,73,74,85,86,87,83,84,85,86,87,88,89,90,91,92,88,89,90,101,102,103,99,100,101,102,103,104,105,106,107,108,104,105,106,117,118,119,115,116,117,118,119,120,121,122,123,124,120,121,122,133,134,135,131,132,133,134,135,136,137,138,139,140,136,137,138,53,54,55,51,52,53,54,55,56,57,58,59,60,56,57,58],[85,86,87,83,84,85,86,87,88,89,90,91,92,88,89,90,101,102,103,99,100,101,102,103,104,105,106,107,108,104,105,106,117,118,119,115,116,117,118,119,120,121,122,123,124,120,121,122,53,54,55,51,52,53,54,55,56,57,58,59,60,56,57,58,69,70,71,67,68,69,70,71,72,73,74,75,76,72,73,74,85,86,87,83,84,85,86,87,88,89,90,91,92,88,89,90,101,102,103,99,100,101,102,103,104,105,106,107,108,104,105,106,117,118,119,115,116,117,118,119,120,121,122,123,124,120,121,122,133,134,135,131,132,133,134,135,136,137,138,139,140,136,137,138,53,54,55,51,52,53,54,55,56,57,58,59,60,56,57,58,69,70,71,67,68,69,70,71,72,73,74,75,76,72,73,74,85,86,87,83,84,85,86,87,88,89,90,91,92,88,89,90,101,102,103,99,100,101,102,103,104,105,106,107,108,104,105,106,117,118,119,115,116,117,118,119,120,121,122,123,124,120,121,122,133,134,135,131,132,133,134,135,136,137,138,139,140,136,137,138,53,54,55,51,52,53,54,55,56,57,58,59,60,56,57,58]]}};
+// Original pixel scenery. The terrain atlas always stays independent of this preview.
+const $=id=>document.getElementById(id);
+function canvas(w,h=w){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function context(c){const g=c.getContext('2d');g.imageSmoothingEnabled=false;return g}
+function rect(g,color,x,y,w=1,h=1){g.fillStyle=color;g.fillRect(x,y,w,h)}
+function oval(g,c,x,y,w,h){
+  for(let j=-h;j<=h;j++){
+    const r=Math.round(w*Math.sqrt(1-j*j/((h+.35)*(h+.35))));
+    rect(g,c,x-r,y+j,r*2+1);
+  }
+}
+function dice(seed){return max=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return (seed>>>8)%max}}
+function stamp(g,x,y,rows,ink){
+  rows.forEach((r,j)=>[...r].forEach((c,i)=>{if(c!=='.')rect(g,ink[parseInt(c,16)],x+i,y+j)}))
+}
+function logo(){
+  const g=context($('logo'));
+  for(let i=0;i<3;i++)for(let j=0;j<6;j++){
+    const w=2+j*2,y=9-i*3+j;
+    rect(g,['#197c73','#c57834','#ffdb7c'][i],12-w,y,2*w);
+    if(j<5){rect(g,['#269987','#efa444','#ffc05a'][i],12-w,y+10-j*2,w);rect(g,['#19655f','#ae582d','#ea8732'][i],12,y+10-j*2,w)}
+  }
+}
+const placements=[
+  [[3,2,1],[2,3,3],[5,3,4],[5,4,5],[8,5,2],[10,5,3],[12,2,1],[13,3,4],[11,2,3],[2,7,4],[7,7,3],[9,6,6],[12,6,1],[13,7,3],[6,6,4]],
+  [[2,2,1],[6,2,4],[8,2,2],[12,2,1],[3,4,3],[10,4,5],[6,5,1],[12,6,3],[4,7,2],[9,7,4],[13,7,1]],
+  [[1,2,3],[3,3,4],[6,3,5],[10,2,3],[13,3,4],[5,6,3],[7,7,5],[10,6,4],[12,7,3]]
+];
+const propNames=[['Oak','Cottage','Flowers','Stones','Mushrooms','Sign'],['Torch','Archway','Gems','Rubble','Chest','Sign'],['Buoy','Boat','Lilies','Foam','Duck','Sign']];
+function initialProps(index){
+  const values=Array(160).fill(0);
+  for(const [x,y,id] of placements[index]) values[y*16+x]=id;
+  return values;
+}
+function scenery(index){
+  const c=canvas(256,160),g=context(c),random=dice(4931+index);
+  if(index===1){
+    rect(g,'#17192b',0,0,256,160);
+    for(let i=0;i<160;i++){
+      const x=i%16*16,y=(i>>4)*16;
+      rect(g,['#282a42','#25283e','#292c45','#262a40'][random(4)],x,y,15,15);
+      rect(g,'#34364d',x+1,y,13);rect(g,'#202238',x+1,y+14,13);
+      for(let k=0;k<3;k++)rect(g,'#303149',x+random(13),y+random(13),2);
+    }
+  }else if(index===2){
+    rect(g,'#e9af65',0,0,256,160);
+    for(let j=0;j<540;j++){
+      const x=random(256),y=random(160);
+      rect(g,['#f8c879','#d89456','#f6c37a'][random(3)],x,y,random(4)+1);
+      if(j%21===0)stamp(g,x,y,['.11.','1221','.01.'],['#ba7249','#f5e2bb','#e58679']);
+    }
+  }else{
+    rect(g,'#126487',0,0,256,160);
+    for(let j=0;j<420;j++){
+      const x=random(256),y=random(160),w=random(10)+2;
+      rect(g,['#126c8e','#115d81','#146e90','#105f83'][random(4)],x,y,w,1+random(2));
+    }
+    for(let j=0;j<112;j++){
+      const x=random(256),y=random(160);
+      rect(g,'#2888a5',x,y,random(4)+2);
+      if(j%3===0){rect(g,'#329ab1',x+3,y-1,3);rect(g,'#21819f',x+6,y,3)}
+      if(j%12===0){rect(g,'#70d2d6',x,y-1,1,3);rect(g,'#9be6de',x-1,y,3)}
+    }
+  }
+  return c;
+}
+function prop(index,id){
+  const c=canvas(32),g=context(c),R=(color,x,y,w,h)=>rect(g,color,x,y,w,h);
+  const ink='#192639',dark='#4a2932',wood='#8d4932',gold='#efa044',sun='#ffdf83',light='#fff3cb';
+  const leaf=['#133d3c','#1b5940','#23834a','#50a939','#8bcd3d','#c9ec5b'];
+  const random=dice(956);
+  oval(g,'#10202c55',16,28,Math.min(12,id===2?13:id===1?9:6),2);
+  if(index===0&&id===1){
+    R(ink,13,18,6,11);R(ink,11,28,10,2);R(wood,14,21,4,7);R('#be7041',14,23,1,5);R(wood,12,28,3);R(wood,17,28,3);
+    const puffs=[[15,15,13,9],[7,16,6,6],[23,16,7,6],[14,9,9,8],[20,10,6,6],[8,11,6,5]];
+    for(const [x,y,w,h] of puffs)oval(g,leaf[0],x,y,w,h);
+    for(const [x,y,w,h] of puffs)oval(g,leaf[1],x,y,w-1,h-1);
+    for(const [x,y,w,h] of [[14,17,7,6],[23,16,6,5],[7,16,5,5],[21,10,5,5],[14,9,8,7],[8,11,5,4]]){
+      oval(g,leaf[2],x,y,w,h-1);oval(g,leaf[3],x-1,y-1,w-1,h-2);oval(g,leaf[4],x-1,y-2,w-2,Math.max(1,h-4));
+      for(let k=0;k<6;k++)R(leaf[3+random(3)],x-w+1+random(w+1),y-h+2+random(3),2);
+    }
+    for(let j=0;j<21;j++)R(leaf[2+random(3)],6+random(20),12+random(7),1+random(3));
+    for(const [x,y] of [[7,13],[19,8],[21,17],[12,19]]){R('#a43b2a',x,y,2,2);R('#ff8752',x,y)}
+  }else if(index===0&&id===2){
+    R(ink,3,14,26,15);R(wood,4,15,24,12);R('#dfa452',5,17,22,9);R('#fcdc93',5,19,22,6);
+    R(dark,14,19,6,10);R(wood,15,20,4,8);R(gold,18,24);
+    for(const x of [6,21]){R(dark,x,20,5,5);R('#73c8c3',x+1,21,3,3);R('#fff6bc',x+1,21,2);R(dark,x+2,21,1,3)}
+    R(ink,21,1,5,11);R('#86504b',22,2,3,8);R('#bb7860',22,2,1,8);R(ink,20,1,7);R('#bc8167',21,2,5);
+    for(let y=0;y<13;y++){
+      const x=8-Math.floor(y/2);
+      R(dark,x,4+y,32-2*x,2);
+      R(['#ffac52','#e96c3f','#d65336','#a63732'][y%4],x+1,4+y,30-2*x);
+      R('#ffb65b',x+1,4+y,2);
+      for(let i=x+5+(y>>2)%2*3;i<30-x;i+=5)R('#b73d31',i,4+y);
+    }
+    R(dark,1,16,30,2);R('#f79845',2,16,28);
+    stamp(g,9,7,['...00...','..0110..','.012210.','01233210','00233200','.000000.'],[dark,gold,sun,'#73c8c3']);
+    R('#b18265',12,28,10);R('#fdd895',13,28,8);
+  }else if(index===1&&id===1){
+    R(ink,13,17,6,12);R('#ac663c',15,18,2,10);R('#282439',11,16,10,4);R(gold,12,17,8);
+    stamp(g,11,5,['.....1....','....11....','....12....','..1.122...','..11122.1.','.12122211.','.12223221.','112233221.','1223333221','1223433221','.12344321.','..123321..'],[ink,'#c83c33','#ff7536','#ffbc46','#fff4a4']);
+  }else if(index===1&&id===2){
+    R(ink,3,9,26,20);oval(g,ink,16,11,12,9);oval(g,'#61587e',16,12,10,8);oval(g,'#0b111e',16,12,7,6);R('#0b111e',9,12,14,16);
+    for(let y=10;y<29;y+=5)for(const x of [4,23]){R('#514a68',x,y,5,4);R('#8a86a5',x,y,5)}
+    R('#23aaac',14,3,4,5);R('#75fae7',15,3,2,4);R('#827c92',9,27,14,2);
+  }else if(index===2&&id===2){
+    R(dark,15,4,2,20);for(let i=0;i<13;i++)R(i%4===0?'#f07155':light,14-i,6+i,i+1);
+    R(dark,3,22,26,3);R(wood,5,25,22,3);R(gold,4,23,24);R(dark,8,28,16);
+  }else if(index===2&&id===1){
+    R(ink,11,24,10,5);R('#f35f47',12,19,8,8);R(light,12,22,8,2);R(gold,15,16,2,3);
+  }else if(id===3){
+    if(index===1)stamp(g,9,15,['......1.....','.....121....','.....123....','..1.01230...','.12101230.1.','.12301230121','.12301230123','..1301230123','..0300330030','...00000000.'],[ink,'#80faf4','#27c3d3','#3477bd']);
+    else for(const [x,y] of [[11,24],[18,21],[21,27]]){
+      if(index===2){oval(g,'#137262',x,y+1,4,2);oval(g,'#68bf53',x,y,3,2)}
+      else{R(leaf[1],x,y,1,5);R(leaf[2],x-2,y+2,2);R(leaf[4],x+1,y+2,2)}
+      const flower=x===18?'#ff8062':light;
+      R(flower,x-1,y,3);R(flower,x,y-1,1,3);R('#ffb531',x,y);
+    }
+  }else if(id===4){
+    if(index===2){
+      for(const [x,y] of [[9,24],[14,22],[19,26]]){R('#d3faff',x,y,5);R('#9decf2',x-2,y+1,2)}
+    }else stamp(g,8,21,['...0000.........','..033220........','.0322210...000..','032221110.03220.','022111110021110.','.0000000..0000..'],[ink,'#52536a','#96979a','#ccc5ad']);
+  }else if(id===5){
+    if(index===1){R(dark,8,18,16,11);R(wood,9,19,14,8);R(gold,10,19,12,2);R(dark,8,23,16);R(sun,15,22,3,4)}
+    else if(index===2)stamp(g,10,20,['.....111....','....11210...','....111333..','11..111.....','.1111111....','..11111.....','...444......'],[ink,sun,ink,'#ff8436',gold]);
+    else for(const [x,y] of [[10,24],[18,20]])stamp(g,x,y,['..111..','.12111.','1111121','1111111','..222..','..222..'],[ink,'#da4733',light]);
+  }else{
+    R(dark,14,17,4,12);R(wood,15,17,2,11);R(dark,8,15,16,8);R('#bf6c34',9,16,14,6);R(sun,9,16,14);
+    R(light,12,19,8);R(light,18,18);R(light,18,20);
+  }
+  return c;
+}
+const backdrops=samples.map((_,i)=>scenery(i));
+const objects=samples.map((_,i)=>Array.from({length:6},(_,j)=>prop(i,j+1)));
+function drawScene(target,ground,props,show){
+  const g=context(target),k=target.width/256;
+  g.clearRect(0,0,target.width,target.height);
+  g.save();g.scale(k,k);
+  if(show){
+    g.drawImage(backdrops[state.index],0,0);
+    // A stepped ring follows the current opaque coastline, including edits.
+    const surf=canvas(target.width,target.height),s=context(surf);
+    for(const [r,color] of (state.index===0?[[4,'#14799b'],[3,'#2396ae'],[2,'#53c2c4'],[1,'#94e4d1']]:
+        state.index===2?[[3,'#d99150'],[2,'#f7cb7c'],[1,'#fff4c3']]:[[2,'#121426']])){
+      s.clearRect(0,0,surf.width,surf.height);
+      for(const [x,y] of [[r,0],[-r,0],[0,r],[0,-r],[r-1,r-1],[1-r,r-1],[r-1,1-r],[1-r,1-r]])
+        s.drawImage(ground,x*k,y*k);
+      s.globalCompositeOperation='source-in';rect(s,color,0,0,surf.width,surf.height);
+      s.globalCompositeOperation='source-over';g.drawImage(surf,0,0,256,160);
+    }
+  }
+  g.drawImage(ground,0,0,256,160);
+  if(show)props.forEach((n,i)=>{if(n)g.drawImage(objects[state.index][n-1],i%16*16-8,Math.floor(i/16)*16-19)});
+  g.restore();
+}
+const edition={
+  initial:()=>({}),contents:()=>initialProps(state.index).map((v,i)=>state.ground[i]?v:0),
+  extra:()=>({}),read:()=>({}),valid:d=>d.mode==='cardinal'&&d.size===16&&d.padding===0&&!d.props&&!d.collision,
+  value:()=>1,resolve:m=>m,overlay(){},sync(){},
+  bind(){for(const el of document.querySelectorAll('[data-lock]'))el.onclick=()=>$('upgrade').showModal()}
+};
+const icons={
+  pencil:'M4 16 16 4a2.8 2.8 0 0 1 4 4L8 20l-5 1z M14 6l4 4M4 16l4 4',
+  erase:'m3 13 10-10a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3L11 21H8l-5-5a2 2 0 0 1 0-3zM8 8l9 9M10 21h11',
+  bucket:'M3 12 12 3l8 8-10 10-7-7z M2 12h17 M5 2l7 7M20 15q-4 6 0 6t0-6',
+  pick:'m3 21 4-1 10-10-3-3L4 17z M11 4l9 9M16 6l3-3q4-1 2 3l-3 3',
+  mirror:'M12 2v3m0 3v3m0 3v3m0 3v2M8 5v14H2zM16 5v14h6z',
+  folder:'M3 17V5h7l2 3h9v3M2 19l3-8h17l-3 8z',
+  undo:'M9 5 3 11l6 6M4 11h10q7 0 7 8',redo:'m15 5 6 6-6 6m5-6H10q-7 0-7 8',
+  help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2l-2 2v1M12 17v.2',
+  blank:'M5 3h10l4 4v14H5zM14 3v6h5',palette:'M12 3a9 9 0 1 0 0 18c4 0 0-6 4-6h1c6 0 5-12-5-12z M6.5 12v.5M9 8v.5M14 7v.5M17.5 10v.5',
+  drop:'M12 2C9 6 5 10 5 14a7 7 0 0 0 14 0c0-4-4-8-7-12z M9 14q0 2 2 3',
+  map:'m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15M15 6v15',tree:'m12 2-6 8h3l-5 7h16l-5-7h3zM12 17v5',
+  grid:'M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18',reset:'M3 10a9 9 0 1 1 1 7M3 4v6h6',
+  trash:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7',
+  tiles:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  save:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+  code:'m7 6-6 6 6 6m10-12 6 6-6 6M14 4l-4 16',mouse:'M5 10a7 7 0 0 1 14 0v4a7 7 0 0 1-14 0zM12 6v4',
+  close:'m5 5 14 14M19 5 5 19',lock:'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3M12 14v3',
+  layer:'m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',down:'m6 9 6 6 6-6',next:'m9 6 6 6-6 6'
+};
+for(const el of document.querySelectorAll('[data-i]')){
+  el.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[el.dataset.i]+'"/></svg>');
+}
+const press=(el,val)=>el.setAttribute('aria-pressed',String(val));
+const coord=(x,y)=>'X '+String(x).padStart(2,'0')+'  Y '+String(y).padStart(2,'0');
+const histories=[],future=[];
+const copy=obj=>JSON.parse(JSON.stringify(obj));
+let timer;
+function notice(text){
+  clearTimeout(timer);$('toast').textContent=text;$('toast').className='on';
+  timer=setTimeout(()=>$('toast').className='',2100);
+}
+function save(name,data,type='application/json'){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type}));
+  a.download=name;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  notice('Saved '+name);
+}
+function saveCanvas(name,c){c.toBlob(blob=>save(name,blob),'image/png')}
+function paintPixels(c,arr){
+  const g=context(c),n=c.width;
+  g.clearRect(0,0,n,c.height);
+  arr.forEach((color,i)=>{if(color)rect(g,color,i%n,Math.floor(i/n))});
+  return c;
+}
+const cells=rows=>rows.join('').split('').map(c=>Number(c==='#'));
+const asRows=arr=>Array.from({length:10},(_,i)=>arr.slice(i*16,i*16+16).map(c=>c?'#':'.').join(''));
+const brushes=document.querySelectorAll('[data-tool]');
+let tool='pencil',mirror=false,remove=false,show=true,mesh=false,slot=5,ink,tiles=[],ids=[],hover=-1,layer='ground';
+function fresh(index){
+  const s=samples[index];
+  return {index,size:16,mode:'cardinal',padding:0,scale:1,pixels:s.pixels.slice(),palette:s.palette.slice(),
+    ground:cells(s.ground),...edition.initial(index)};
+}
+let state=fresh(0);
+function table(){return tables[state.mode]}
+function spec(){
+  const {columns,masks}=table(),tileSize=state.size*state.scale,padding=state.padding*state.scale;
+  const step=tileSize+2*padding;
+  return {image:'autotile_atlas.png',width:step*columns,height:step*Math.ceil(masks.length/columns),tileSize,padding,columns,masks};
+}
+function variants(){
+  const n=state.size,k=n/16,marks=[null,state.palette[0],state.palette[3]];
+  tiles=table().patterns.map(pattern=>{
+    const values=Array.from({length:n*n},(_,i)=>{
+      const x=i%n,y=Math.floor(i/n),src=pattern[Math.floor(y/k)*16+Math.floor(x/k)];
+      return src<0?marks[-src-1]:state.pixels[(Math.floor(src/16)*k+y%k)*n+(src%16)*k+x%k];
+    });
+    return paintPixels(canvas(n),values);
+  });
+  const dest=$('tiles');
+  dest.style.setProperty('--cols',table().columns);
+  dest.replaceChildren(...tiles.map((tile,i)=>{
+    tile.className='check';
+    const mask=table().masks[i];
+    tile.title='Tile '+i+' · '+(['N','E','S','W','NE','SE','SW','NW'].filter((_,j)=>mask&(1<<j)).join(' ')||'Isolated');
+    return tile;
+  }));
+}
+function atlasCanvas(){
+  const info=spec(),c=canvas(info.width,info.height),g=context(c),s=info.tileSize,p=info.padding,step=s+p*2;
+  tiles.forEach((tile,i)=>{
+    const x=i%info.columns*step+p,y=Math.floor(i/info.columns)*step+p;
+    g.drawImage(tile,x,y,s,s);
+    if(p)edition.extrude(g,tile,x,y,s,p);
+  });
+  return c;
+}
+function mapIds(){
+  const on=(x,y)=>x>=0&&y>=0&&x<16&&y<10&&state.ground[y*16+x];
+  return state.ground.map((v,i)=>{
+    if(!v)return -1;
+    const x=i%16,y=Math.floor(i/16);
+    const m=(on(x,y-1)?1:0)|(on(x+1,y)?2:0)|(on(x,y+1)?4:0)|(on(x-1,y)?8:0);
+    return edition.resolve(m,x,y,on);
+  });
+}
+function drawMap(){
+  const n=state.size,gc=canvas(16*n,10*n),g=context(gc),m=$('map');
+  if(m.width!==gc.width||m.height!==gc.height){m.width=gc.width;m.height=gc.height}
+  ids=mapIds();
+  ids.forEach((id,i)=>{if(id>=0)g.drawImage(tiles[id],i%16*n,Math.floor(i/16)*n)});
+  drawScene(m,gc,edition.contents(),show);
+  edition.overlay();
+  highlight(hover);
+}
+function highlight(i){
+  hover=i;
+  tiles.forEach((tile,j)=>tile.classList.toggle('lit',j===ids[i]));
+}
+function refreshArt(){
+  const c=$('pixel');c.width=c.height=state.size;
+  $('lines').style.setProperty('--unit',(100/state.size)+'%');
+  paintPixels(c,state.pixels);variants();drawMap();
+}
+function pick(color,index){
+  slot=index;ink=color;$('brush').value=color;$('hex').textContent=color.toUpperCase();
+  [...$('swatches').children].forEach((b,i)=>press(b,i===slot));
+}
+function choose(t){tool=t;brushes.forEach(b=>press(b,b.dataset.tool===tool))}
+function updateHistory(){
+  $('undo').disabled=!histories.length;$('redo').disabled=!future.length;
+}
+function render(){
+  const s=spec();
+  $('dims').textContent=s.width+' × '+s.height+' px';
+  $('kind').textContent=s.masks.length+(s.masks.length===16?' cardinal':' blob');
+  press($('one'),state.scale===1);press($('two'),state.scale===2);
+  press($('paint'),!remove);press($('remove'),remove);press($('mirror'),mirror);
+  press($('grid'),mesh);$('mesh').hidden=!mesh;press($('scenery'),show);
+  [...$('samples').children].forEach((b,i)=>press(b,state.index===i));
+  [...$('swatches').children].forEach((b,i)=>{b.style.setProperty('--paint',state.palette[i]);b.title=state.palette[i].toUpperCase()});
+  pick(ink||state.palette[slot],slot);choose(tool);edition.sync();updateHistory();refreshArt();
+}
+function commit(before){
+  if(JSON.stringify(before)===JSON.stringify(state))return;
+  histories.push(before);if(histories.length>60)histories.shift();
+  future.length=0;updateHistory();
+}
+function change(fn){const old=copy(state);fn();commit(old);render()}
+function undo(from,to){
+  if(!from.length||stroke)return;
+  to.push(state);state=from.pop();ink=state.palette[slot];render();
+}
+function fill(x,y,color){
+  const n=state.size,source=state.pixels[y*n+x],stack=[y*n+x];
+  if(color===source)return;
+  while(stack.length){
+    const i=stack.pop();
+    if(state.pixels[i]!==source)continue;
+    state.pixels[i]=color;
+    if(i%n)stack.push(i-1);
+    if(i%n!==n-1)stack.push(i+1);
+    if(i>=n)stack.push(i-n);
+    if(i<n*(n-1))stack.push(i+n);
+  }
+}
+function drawAt(x,y){
+  if(stroke.map){
+    const index=y*16+x;
+    state[layer][index]=stroke.right||remove?0:edition.value();
+  }else{
+    const n=state.size,color=stroke.right||tool==='erase'?null:ink;
+    if(tool==='pick'&&!stroke.right){
+      const c=state.pixels[y*n+x];
+      if(c){const at=state.palette.indexOf(c);pick(c,at<0?slot:at);choose('pencil')}
+      return;
+    }
+    for(const u of mirror?[x,n-1-x]:[x]){
+      if(tool==='bucket'&&!stroke.right)fill(u,y,color);
+      else state.pixels[y*n+u]=color;
+    }
+  }
+}
+let stroke=null;
+function bindCanvas(c,isMap){
+  const cursor=c.parentNode.querySelector('.cursor');
+  function locate(e){
+    const r=c.getBoundingClientRect(),w=isMap?16:state.size,h=isMap?10:state.size;
+    const x=Math.floor((e.clientX-r.left)*w/r.width),y=Math.floor((e.clientY-r.top)*h/r.height);
+    if(x<0||y<0||x>=w||y>=h){cursor.style.display='none';return null}
+    Object.assign(cursor.style,{display:'block',width:100/w+'%',height:100/h+'%',left:100*x/w+'%',top:100*y/h+'%'});
+    $(isMap?'xy':'pxCoord').textContent=coord(x,y);
+    if(isMap)highlight(y*16+x);
+    return {x,y};
+  }
+  c.oncontextmenu=e=>e.preventDefault();
+  c.onpointerdown=e=>{
+    if(stroke||e.button===1)return;
+    const pos=locate(e);if(!pos)return;
+    e.preventDefault();c.setPointerCapture(e.pointerId);
+    stroke={id:e.pointerId,map:isMap,right:e.button===2,old:copy(state),last:pos,single:!isMap&&['pick','bucket'].includes(tool)};
+    drawAt(pos.x,pos.y);isMap?drawMap():refreshArt();
+  };
+  c.onpointermove=e=>{
+    const p=locate(e);
+    if(!stroke||stroke.id!==e.pointerId||stroke.single)return;
+    const last=stroke.last;stroke.last=p;if(!p)return;
+    if(!last)drawAt(p.x,p.y);
+    else{
+      const dx=p.x-last.x,dy=p.y-last.y,d=Math.max(Math.abs(dx),Math.abs(dy));
+      if(!d)return;
+      for(let j=1;j<=d;j++)drawAt(last.x+Math.round(dx*j/d),last.y+Math.round(dy*j/d));
+    }
+    isMap?drawMap():refreshArt();
+  };
+  c.onpointerup=c.onlostpointercapture=c.onpointercancel=e=>{
+    if(stroke&&stroke.id===e.pointerId){commit(stroke.old);stroke=null}
+    if(e.pointerType==='touch')cursor.style.display='none';
+  };
+  c.onpointerleave=()=>{cursor.style.display='none';if(isMap)highlight(-1)};
+}
+function project(){
+  const {size,mode,scale,padding,ground,pixels,palette}=state;
+  return {format:'RelayCraft.Map.v1',style:samples[state.index].style,width:16,height:10,size,mode,scale,padding,palette,pixels,
+    ground:asRows(ground),tileIds:ids,atlas:spec(),...edition.extra()};
+}
+function validRows(rows){
+  return Array.isArray(rows)&&rows.length===10&&rows.every(r=>typeof r==='string'&&/^[.#]{16}$/.test(r));
+}
+async function loadMap(file){
+  if(!file)return;
+  try{
+    if(file.size>256000)throw Error();
+    const data=JSON.parse(await file.text()),index=samples.findIndex(s=>s.style===data.style);
+    const {size,mode,padding,scale,ground,pixels,palette}=data;
+    const valid=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c);
+    if(data.format!=='RelayCraft.Map.v1'||index<0||!edition.valid(data)||![1,2].includes(scale)||!validRows(ground)||
+       !Array.isArray(palette)||palette.length!==12||!palette.every(valid)||!Array.isArray(pixels)||
+       pixels.length!==size*size||!pixels.every(c=>c===null||valid(c)))throw Error();
+    const next={index,size,mode,padding,scale,ground:cells(ground),pixels,palette,...edition.read(data)};
+    change(()=>{state=next;ink=palette[slot];layer='ground'});notice('Map opened');
+  }catch{notice('Choose a saved map from this edition. Your work is unchanged.')}
+}
+function init(){
+  logo();
+  samples.forEach((s,i)=>{
+    const b=document.createElement('button');
+    b.title=s.name;b.setAttribute('aria-label',s.name);
+    b.append(paintPixels(canvas(16),s.pixels));
+    const label=document.createElement('span');label.textContent=s.label;
+    const line=document.createElement('small');line.textContent=s.caption;label.append(line);b.append(label);
+    b.onclick=()=>change(()=>{state=fresh(i);layer='ground';ink=state.palette[slot];show=true;remove=false;choose('pencil')});
+    $('samples').append(b);
+  });
+  state.palette.forEach((_,i)=>{
+    const b=document.createElement('button');b.setAttribute('aria-label','Swatch '+(i+1));
+    b.onclick=()=>{pick(state.palette[i],i);if(tool==='erase'||tool==='pick')choose('pencil')};$('swatches').append(b);
+  });
+  $('brush').oninput=e=>{pick(e.target.value,slot);if(tool==='erase'||tool==='pick')choose('pencil')};
+  $('replace').onclick=()=>change(()=>{
+    const old=state.palette[slot];
+    if(old===ink){notice('Pick a new brush color first.');return}
+    state.pixels=state.pixels.map(c=>c===old?ink:c);state.palette[slot]=ink;
+  });
+  brushes.forEach(b=>b.onclick=()=>choose(b.dataset.tool));
+  $('mirror').onclick=()=>{mirror=!mirror;press($('mirror'),mirror)};
+  $('clearTile').onclick=()=>change(()=>{state.pixels.fill(null);choose('pencil')});
+  $('clearMap').onclick=()=>change(()=>state[layer].fill(0));
+  $('restore').onclick=()=>change(()=>{state.ground=cells(samples[state.index].ground);Object.assign(state,edition.initial(state.index))});
+  $('undo').onclick=()=>undo(histories,future);$('redo').onclick=()=>undo(future,histories);
+  $('grid').onclick=()=>{mesh=!mesh;$('mesh').hidden=!mesh;press($('grid'),mesh)};
+  $('scenery').onclick=()=>{show=!show;press($('scenery'),show);drawMap()};
+  $('paint').onclick=$('remove').onclick=e=>{remove=e.currentTarget.id==='remove';press($('paint'),!remove);press($('remove'),remove)};
+  $('one').onclick=$('two').onclick=e=>change(()=>state.scale=e.currentTarget.id==='one'?1:2);
+  $('png').onclick=()=>saveCanvas('autotile_atlas.png',atlasCanvas());
+  $('json').onclick=()=>save('map.json',JSON.stringify(project(),null,2));
+  $('open').onclick=()=>$('mapfile').click();
+  $('mapfile').onchange=e=>{loadMap(e.target.files[0]);e.target.value=''};
+  $('help').onclick=()=>$('guide').showModal();
+  document.addEventListener('keydown',e=>{
+    if(stroke||document.querySelector('dialog[open]')||e.target.matches('input,select,textarea'))return;
+    const k=e.key.toLowerCase(),cmd=e.ctrlKey||e.metaKey;
+    if(cmd&&['z','y'].includes(k)){e.preventDefault();$(k==='y'||e.shiftKey?'redo':'undo').click()}
+    if(cmd||e.altKey)return;
+    const t={p:'pencil',e:'erase',b:'bucket',i:'pick'}[k];
+    if(t)choose(t);
+    if(k==='g'||k==='m')$(k==='g'?'grid':'mirror').click();
+  });
+  bindCanvas($('pixel'),false);bindCanvas($('map'),true);
+  edition.bind();render();
+}
+init();
+
+</script>
+</body>
+</html>
